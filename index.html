@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Inventarios - Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #2ecc71;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --gray: #7f8c8d;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), #1a2530);
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: var(--secondary);
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .logo span {
+            color: var(--secondary);
+        }
+
+        .date-display {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light);
+            color: var(--primary);
+        }
+
+        .card-title i {
+            color: var(--secondary);
+            font-size: 1.4rem;
+        }
+
+        .objetivos-list {
+            list-style: none;
+        }
+
+        .objetivo-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary);
+            transition: background-color 0.3s;
+        }
+
+        .objetivo-item:hover {
+            background-color: #f0f7ff;
+        }
+
+        .objetivo-num {
+            background-color: var(--secondary);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .stack-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .stack-item {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #dee2e6;
+        }
+
+        .stack-icon {
+            font-size: 2.5rem;
+            color: var(--secondary);
+            margin-bottom: 15px;
+        }
+
+        .stack-item h4 {
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border-top: 4px solid var(--secondary);
+        }
+
+        .metric-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+
+        .metric-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 10px 15px;
+            background-color: #e8f4fc;
+            border-radius: 8px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: var(--success);
+        }
+
+        .alert-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            background-color: #fff8f8;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .alert-item i {
+            color: var(--accent);
+        }
+
+        footer {
+            background-color: var(--primary);
+            color: white;
+            padding: 30px 0;
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .footer-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .footer-logo span {
+            color: var(--secondary);
+        }
+
+        .copyright {
+            color: #bdc3c7;
+            font-size: 0.9rem;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stack-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-boxes"></i>
+                    <h1>Inventario<span>Pro</span></h1>
+                </div>
+                <div class="date-display">
+                    <i class="far fa-calendar"></i> 
+                    <span id="current-date">6 de diciembre de 2025, 9:13 a.m.</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="left-column">
+                <section class="card">
+                    <div class="card-title">
+                        <i class="fas fa-bullseye"></i>
+                        <h2>Objetivos Específicos</h2>
+                    </div>
+                    <ul class="objetivos-list">
+                        <li class="objetivo-item">
+                            <div class="objetivo-num">1</div>
+                            <div class="objetivo-text">Implementar un sistema de registro y gestión de productos</div>
+                        </li>
+                        <li class="objetivo-item">
+                            <div class="objetivo-num">2</div>
+                            <div class="objetivo-text">Crear un dashboard con métricas en tiempo real</div>
+                        </li>
+                        <li class="objetivo-item">
+                            <div class="objetivo-num">3</div>
+                            <div class="objetivo-text">Implementar alertas automáticas de stock bajo y productos agotados</div>
+                        </li>
+                        <li class="objetivo-item">
+                            <div class="objetivo-num">4</div>
+                            <div class="objetivo-text">Facilitar la búsqueda y filtrado de productos</div>
+                        </li>
+                        <li class="objetivo-item">
+                            <div class="objetivo-num">5</div>
+                            <div class="objetivo-text">Calcular automáticamente el valor total del inventario</div>
+                        </li>
+                        <li class="objetivo-item">
+                            <div class="objetivo-num">6</div>
+                            <div class="objetivo-text">Permitir la categorización y localización física de productos</div>
+                        </li>
+                    </ul>
+                </section>
+
+                <section class="card">
+                    <div class="card-title">
+                        <i class="fas fa-microchip"></i>
+                        <h2>Marco Tecnológico</h2>
+                    </div>
+                    
+                    <h3 style="margin-bottom: 15px; color: var(--primary);">Stack Tecnológico</h3>
+                    
+                    <div class="stack-container">
+                        <div class="stack-item">
+                            <div class="stack-icon">
+                                <i class="fab fa-react"></i>
+                            </div>
+                            <h4>Frontend</h4>
+                            <p>React.js con TypeScript</p>
+                        </div>
+                        <div class="stack-item">
+                            <div class="stack-icon">
+                                <i class="fas fa-server"></i>
+                            </div>
+                            <h4>Backend</h4>
+                            <p>Node.js + Express</p>
+                        </div>
+                        <div class="stack-item">
+                            <div class="stack-icon">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <h4>Base de Datos</h4>
+                            <p>MongoDB + Redis</p>
+                        </div>
+                        <div class="stack-item">
+                            <div class="stack-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <h4>Dashboard</h4>
+                            <p>Chart.js + Socket.io</p>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 25px; padding: 15px; background-color: #f0f7ff; border-radius: 8px;">
+                        <h4 style="color: var(--primary); margin-bottom: 8px;">
+                            <i class="fas fa-desktop"></i> Frontero
+                        </h4>
+                        <p>Implementado el 6 de diciembre de 2025, 9:13 a.m.</p>
+                        <p style="margin-top: 8px; font-size: 0.9rem; color: var(--gray);">
+                            Interfaz moderna con diseño responsivo y componentes reutilizables.
+                        </p>
+                    </div>
+                </section>
+            </div>
+
+            <div class="sidebar">
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <div>
+                        <h4>Sistema Activo</h4>
+                        <p style="font-size: 0.9rem; color: var(--gray);">Todos los servicios funcionando</p>
+                    </div>
+                </div>
+
+                <h3 style="margin-bottom: 15px; color: var(--primary);">Métricas en Tiempo Real</h3>
+                
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-value" id="total-products">1,247</div>
+                        <div class="metric-label">Productos Registrados</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="total-value">$124,580</div>
+                        <div class="metric-label">Valor del Inventario</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="low-stock">18</div>
+                        <div class="metric-label">Productos con Stock Bajo</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="out-of-stock">7</div>
+                        <div class="metric-label">Productos Agotados</div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 25px; margin-bottom: 15px; color: var(--primary);">Alertas Recientes</h3>
+                
+                <div class="alert-item">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div>
+                        <p style="font-weight: 600;">Stock Bajo: Monitor 24"</p>
+                        <p style="font-size: 0.9rem; color: var(--gray);">Quedan 3 unidades</p>
+                    </div>
+                </div>
+                
+                <div class="alert-item">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <div>
+                        <p style="font-weight: 600;">Agotado: Teclado Mecánico</p>
+                        <p style="font-size: 0.9rem; color: var(--gray);">Reabastecimiento en camino</p>
+                    </div>
+                </div>
+                
+                <div class="alert-item">
+                    <i class="fas fa-info-circle"></i>
+                    <div>
+                        <p style="font-weight: 600;">Inventario Actualizado</p>
+                        <p style="font-size: 0.9rem; color: var(--gray);">Hoy, 8:45 a.m.</p>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 25px; padding: 15px; background-color: #f9f9f9; border-radius: 8px;">
+                    <p style="font-size: 0.9rem; color: var(--gray);">
+                        <i class="fas fa-search"></i> <strong>Búsqueda y Filtrado:</strong> Sistema implementado con filtros por categoría, ubicación y nivel de stock.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <i class="fas fa-boxes"></i> Inventario<span>Pro</span>
+                </div>
+                <div>
+                    <p>Sistema de Gestión de Inventarios Avanzado</p>
+                </div>
+                <div class="copyright">
+                    &copy; 2025 Sistema de Gestión de Inventarios. Todos los derechos reservados.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function updateCurrentDate() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: 'numeric',
+                minute: 'numeric'
+            };
+            const dateString = now.toLocaleDateString('es-ES', options);
+            document.getElementById('current-date').textContent = dateString + ' (actualizado)';
+        }
+        
+        function updateMetrics() {
+            const totalProducts = document.getElementById('total-products');
+            const totalValue = document.getElementById('total-value');
+            const lowStock = document.getElementById('low-stock');
+            const outOfStock = document.getElementById('out-of-stock');
+            
+            const randomChange = Math.floor(Math.random() * 10) - 5;
+            
+            let currentProducts = parseInt(totalProducts.textContent.replace(',', ''));
+            currentProducts = Math.max(1200, currentProducts + randomChange);
+            totalProducts.textContent = currentProducts.toLocaleString();
+            
+            let currentValue = parseInt(totalValue.textContent.replace('$', '').replace(',', ''));
+            currentValue = Math.max(120000, currentValue + (randomChange * 100));
+            totalValue.textContent = '$' + currentValue.toLocaleString();
+            
+            let currentLowStock = parseInt(lowStock.textContent);
+            currentLowStock = Math.max(15, currentLowStock + (randomChange > 0 ? 1 : -1));
+            lowStock.textContent = currentLowStock;
+            
+            let currentOutOfStock = parseInt(outOfStock.textContent);
+            currentOutOfStock = Math.max(5, currentOutOfStock + (randomChange > 2 ? 1 : (randomChange < -2 ? -1 : 0)));
+            outOfStock.textContent = currentOutOfStock;
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCurrentDate();
+            
+            setInterval(updateMetrics, 10000);
+            
+            const metricCards = document.querySelectorAll('.metric-card');
+            metricCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    this.style.transform = 'scale(0.98)';
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1)';
+                    }, 200);
+                });
+            });
+            
+            const objetivos = document.querySelectorAll('.objetivo-item');
+            objetivos.forEach(obj => {
+                obj.addEventListener('click', function() {
+                    this.style.backgroundColor = '#e8f4fc';
+                    setTimeout(() => {
+                        this.style.backgroundColor = '';
+                    }, 500);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
